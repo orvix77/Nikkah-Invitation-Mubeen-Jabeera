@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RSVP Dashboard | Mubeen & Jabeera</title>
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">PRIVATE ADMIN PANEL</p>
+          <h1>RSVP Dashboard</h1>
+          <p class="subtitle">Mubeen Pattani & Jabeera · Nikkah</p>
+        </div>
+        <button id="logout-button" class="secondary-button" hidden>
+          Sign out
+        </button>
+      </header>
+
+      <section id="login-panel" class="panel login-panel">
+        <h2>Admin Login</h2>
+        <p>Sign in to view guest responses.</p>
+        <form id="login-form">
+          <label for="admin-email">Email address</label>
+          <input
+            id="admin-email"
+            type="email"
+            value="jabeerabinthabdulla246@gmail.com"
+            required
+          />
+          <label for="admin-password">Password</label>
+          <input
+            id="admin-password"
+            type="password"
+            placeholder="Enter your password"
+            required
+          />
+          <button type="submit" class="primary-button" id="login-button">
+            Sign in
+          </button>
+          <p id="login-status" class="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section id="dashboard-content" hidden>
+        <div class="welcome-row">
+          <p>Welcome, Admin</p>
+          <button id="refresh-button" class="secondary-button">
+            Refresh data
+          </button>
+        </div>
+
+        <section class="stats-grid">
+          <article class="stat-card">
+            <span>Total Responses</span>
+            <strong id="total-responses">0</strong>
+          </article>
+          <article class="stat-card">
+            <span>Attending</span>
+            <strong id="attending-count">0</strong>
+            <small>People confirmed</small>
+          </article>
+          <article class="stat-card">
+            <span>Not Attending</span>
+            <strong id="declined-count">0</strong>
+            <small>Responses</small>
+          </article>
+          <article class="stat-card">
+            <span>Pending</span>
+            <strong>—</strong>
+            <small>Invitee total not provided</small>
+          </article>
+        </section>
+
+        <section class="content-grid">
+          <article class="panel chart-panel">
+            <h2>Attendance Breakdown</h2>
+            <p class="muted">Based on submitted RSVP responses</p>
+            <div class="chart-row">
+              <span>Attending responses</span>
+              <strong id="attending-responses">0</strong>
+            </div>
+            <div class="bar-track">
+              <div id="attending-bar" class="bar attending-bar"></div>
+            </div>
+            <div class="chart-row">
+              <span>Not attending responses</span>
+              <strong id="declined-responses">0</strong>
+            </div>
+            <div class="bar-track">
+              <div id="declined-bar" class="bar declined-bar"></div>
+            </div>
+            <p id="chart-note" class="muted">No responses yet.</p>
+          </article>
+
+          <article class="panel summary-panel">
+            <h2>Guest Summary</h2>
+            <div class="summary-line">
+              <span>Confirmed headcount</span>
+              <strong id="confirmed-headcount">0</strong>
+            </div>
+            <div class="summary-line">
+              <span>Attending RSVP responses</span>
+              <strong id="attending-total">0</strong>
+            </div>
+            <div class="summary-line">
+              <span>Declined responses</span>
+              <strong id="declined-total">0</strong>
+            </div>
+          </article>
+        </section>
+
+        <section class="panel guest-panel">
+          <div class="guest-heading">
+            <div>
+              <h2>Guest Responses</h2>
+              <p class="muted">All submitted RSVP entries</p>
+            </div>
+            <input
+              id="guest-search"
+              type="search"
+              placeholder="Search guest name..."
+            />
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Guest name</th>
+                  <th>Response</th>
+                  <th>Attendees</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="guest-table-body">
+                <tr>
+                  <td colspan="4">Loading responses...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p id="guest-count-label" class="muted"></p>
+        </section>
+
+        <p id="dashboard-status" class="status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="admin.js"></script>
+  </body>
+</html>
