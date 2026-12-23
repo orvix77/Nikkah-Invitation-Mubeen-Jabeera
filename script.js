@@ -476,23 +476,35 @@ async function shareInvitation() {
 function initMusic() {
   const audio = $("bg-music");
   const button = $("music-toggle");
+
+  function updateMusicIcon() {
+    const isPlaying = !audio.paused && !audio.ended;
+
+    button.classList.toggle("playing", isPlaying);
+    button.setAttribute("aria-pressed", String(isPlaying));
+    button.setAttribute(
+      "aria-label",
+      isPlaying ? "Pause background music" : "Play background music"
+    );
+  }
+
+  audio.addEventListener("play", updateMusicIcon);
+  audio.addEventListener("pause", updateMusicIcon);
+  audio.addEventListener("ended", updateMusicIcon);
+
   button.addEventListener("click", async () => {
     if (audio.paused) {
       try {
         await audio.play();
-        button.classList.add("playing");
-        button.setAttribute("aria-pressed", "true");
-        button.setAttribute("aria-label", "Pause background music");
       } catch {
         showToast("Add your MP3 to assets/music/nikkah.mp3 first.");
       }
     } else {
       audio.pause();
-      button.classList.remove("playing");
-      button.setAttribute("aria-pressed", "false");
-      button.setAttribute("aria-label", "Play background music");
     }
   });
+
+  updateMusicIcon();
 }
 
 function initFloatingParticles() {
