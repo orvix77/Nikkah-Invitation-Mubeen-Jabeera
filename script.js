@@ -252,7 +252,7 @@ function playCountdownTick() {
     oscillator.type = "square";
     oscillator.frequency.setValueAtTime(850, countdownAudioContext.currentTime);
 
-    gain.gain.setValueAtTime(0.025, countdownAudioContext.currentTime);
+    gain.gain.setValueAtTime(0.008, countdownAudioContext.currentTime);
     gain.gain.exponentialRampToValueAtTime(
       0.001,
       countdownAudioContext.currentTime + 0.045,
