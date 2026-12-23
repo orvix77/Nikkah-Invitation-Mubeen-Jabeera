@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Jost:wght@400;500;600&family=Amiri:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f8f4e9" />
+    <meta
+      name="description"
+      content="You are warmly invited to the Nikkah ceremony of Mubeen Pattani and Jabeera on 26 January 2027."
+    />
+    <title>Nikkah Invitation — Mubeen & Jabeera</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Jost:wght@400;500;600&family=Amiri:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js" defer></script>
+    <link rel="icon" type="image/png" href="assets/logo.png" />
+  </head>
+  <audio id="bg-music" loop preload="auto">
+    <source src="assets/music/nikkah.mp3" type="audio/mpeg" />
+  </audio>
+  <body>
+    <div class="paper-grain" aria-hidden="true"></div>
+    <div class="ambient-layer" id="ambient-layer" aria-hidden="true"></div>
+    <button
+      class="music-toggle"
+      id="music-toggle"
+      aria-label="Play background music"
+      aria-pressed="false"
+      title="Background audio (optional)"
+    >
+      <span class="music-note">♪</span
+      ><span class="music-bars"><i></i><i></i><i></i></span>
+    </button>
+    <audio id="bg-music" loop preload="none">
+      <source src="assets/music/nikkah.mp3" type="audio/mpeg" />
+    </audio>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <main id="site">
+      <div class="floating-particles" aria-hidden="true"></div>
+      <section class="landing screen" id="landing">
+        <div class="arch arch--landing"></div>
+
+        <div class="landing-monogram-wrap">
+          <div class="landing-monogram" aria-hidden="true">
+            M <span>J</span>
+          </div>
+
+          <button
+            type="button"
+            class="landing-open-text"
+            id="open-invitation"
+            aria-label="Open your invitation"
+          >
+            OPEN YOUR INVITATION
+          </button>
+        </div>
+
+        <span class="corner corner-tl">✧</span>
+        <span class="corner corner-tr">✧</span>
+        <span class="corner corner-bl">✧</span>
+        <span class="corner corner-br">✧</span>
+        <p class="creator-watermark">Created by Arshed</p>
+      </section>
+
+      <div id="invitation-content" class="invitation-content" hidden>
+        <section class="hero screen section">
+          <p class="arabic bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+
+          <p class="hero-intro reveal">
+            With the blessings of Allah, we joyfully announce the Nikah of our
+            beloved daughter. We cordially invite you to grace this blessed
+            occasion.
+          </p>
+
+          <div class="names reveal">
+            <span id="groom-name">Mubeen Pattani</span>
+            <span class="ampersand">&</span>
+            <span id="bride-name">Jabeera</span>
+          </div>
+
+          <p class="hero-note reveal">
+            Your presence and heartfelt Duas would mean a lot to us.
+          </p>
+
+          <div class="date-plaque reveal">
+            <span class="date-small">SAVE THE DATE</span>
+            <strong id="hero-date">January 26, 2027</strong>
+            <span id="hero-time">11:00 AM</span>
+          </div>
+        </section>
+
+        <section class="section" id="details">
+          <div class="section-inner">
+            <p class="eyebrow reveal">The blessed occasion</p>
+            <h2 class="section-title reveal">A day to remember</h2>
+            <p class="section-copy reveal">
+              May Allah bless their union with everlasting love, mercy,
+              understanding and abundant Barakah, and unite them in goodness in
+              this world and the Hereafter. Aameen.
+            </p>
+
+            <div class="date-time-box">
+              <div class="date-side">
+                <span class="date-month" id="detail-month">JANUARY</span>
+                <span class="date-year" id="detail-year">2027</span>
+                <span class="date-weekday" id="detail-day">Tuesday</span>
+              </div>
+
+              <div class="date-number" id="detail-number">26</div>
+
+              <div class="time-side">
+                <span class="time-label">TIME</span>
+                <span class="time-value" id="detail-time">11:00 AM</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VENUE SECTION -->
+        <section class="venue-section" id="venue">
+          <div class="venue-divider"></div>
+
+          <h2 class="venue-title" id="venue-name">Qatar Auditorium</h2>
+
+          <p class="venue-address">
+            <span class="venue-pin">⌖</span>
+            <span id="venue-address">
+              Tirur - Kuttippuram Rd, near to Hotel, Karathur, Malappuram,<br />
+              Thirunnavaya, Kerala 676108
+            </span>
+          </p>
+
+          <a
+            class="venue-directions"
+            id="directions-link"
+            href="#"
+            target="_blank"
+            rel="noopener"
+            hidden
+            >↗ Get directions</a
+          >
+        </section>
+        <!-- END VENUE SECTION -->
+
+        <section class="section countdown-section section-tint">
+          <div class="section-inner reveal">
+            <p class="eyebrow">The moments are getting closer</p>
+            <h2 class="section-title">Counting our blessings</h2>
+            <p class="section-copy">
+              We cannot wait to celebrate this special day with you.
+            </p>
+
+            <div
+              class="countdown flip-countdown"
+              aria-label="Countdown to the Nikkah ceremony"
+            >
+              <div class="flip-unit">
+                <div class="flip-unit-digits" id="days" aria-label="Days">
+                  <span class="flip-digit">0</span>
+                  <span class="flip-digit">0</span>
+                </div>
+                <span class="flip-label">Days</span>
+              </div>
+
+              <div class="flip-unit">
+                <div class="flip-unit-digits" id="hours" aria-label="Hours">
+                  <span class="flip-digit">0</span>
+                  <span class="flip-digit">0</span>
+                </div>
+                <span class="flip-label">Hours</span>
+              </div>
+
+              <div class="flip-unit">
+                <div class="flip-unit-digits" id="minutes" aria-label="Minutes">
+                  <span class="flip-digit">0</span>
+                  <span class="flip-digit">0</span>
+                </div>
+                <span class="flip-label">Minutes</span>
+              </div>
+
+              <div class="flip-unit">
+                <div class="flip-unit-digits" id="seconds" aria-label="Seconds">
+                  <span class="flip-digit">0</span>
+                  <span class="flip-digit">0</span>
+                </div>
+                <span class="flip-label">Seconds</span>
+              </div>
+            </div>
+
+            <p class="countdown-note" id="countdown-note">
+              Until we gather, in shaa Allah.
+            </p>
+          </div>
+        </section>
+
+        <section class="section couple-families-section section-tint">
+          <div class="section-inner">
+            <p class="eyebrow reveal">Two families, one blessed occasion</p>
+            <h2 class="section-title reveal">The families</h2>
+            <div class="family-grid">
+              <article class="family-card reveal">
+                <p class="detail-label">THE GROOM</p>
+                <h3 id="groom-family-name">Mubeen Pattani</h3>
+                <p>Son of</p>
+                <p class="parent-names" id="groom-parents">
+                  Mujeeb Rahiman &amp; Shahana P
+                </p>
+                <p class="family-address" id="groom-address">
+                  Pattani House, Pallissery
+                </p>
+              </article>
+              <article class="family-card reveal">
+                <p class="detail-label">THE BRIDE</p>
+                <h3 id="bride-family-name">Jabeera</h3>
+                <p>Daughter of</p>
+                <p class="parent-names" id="bride-parents">
+                  Abdulla MP &amp;<br />
+                  Jubairiya
+                </p>
+                <p class="family-address" id="bride-address">
+                  Mankadavath Puthan Veettil House, Thirunnavaya
+                </p>
+              </article>
+            </div>
+          </div>
+        </section>
+        <section class="section dua-section">
+          <div class="section-inner narrow reveal">
+            <div class="mini-ornament">❧　✦　❧</div>
+
+            <p class="eyebrow">Dua for the Couple</p>
+            <p class="couple-dua" lang="ar" dir="rtl">
+              بارك الله لكما، وبارك عليكما، وجمع بينكما في خير
+            </p>
+
+            <div class="mini-ornament">✧ ─── ✧</div>
+          </div>
+        </section>
+        <section class="section family-section">
+          <div class="section-inner narrow reveal">
+            <div class="mini-ornament">❧　✦　❧</div>
+
+            <p class="eyebrow">A heartfelt invitation</p>
+
+            <h2 class="section-title">With love & duas</h2>
+
+            <div class="family-message invitation-message">
+              <p>
+                With the blessings of Allah, we are delighted to announce the
+                Nikah of our beloved daughter. We warmly invite you to grace the
+                occasion with your presence and kindly request your heartfelt
+                Duas for the couple as they begin this beautiful journey
+                together. May Allah bless their union with love, mercy and
+                endless barakah, and unite them in goodness in this world and
+                the Hereafter. Your presence and Duas would mean a lot to us.
+              </p>
+            </div>
+
+            <div class="mini-ornament">✧ ─── ✧</div>
+          </div>
+        </section>
+
+        <!-- GUEST WISHES SECTION -->
+        <section class="section wishes-section section-tint" id="wishes">
+          <div class="section-inner narrow">
+            <p class="eyebrow">Messages from the heart</p>
+
+            <h2 class="section-title">Wishes & Duas</h2>
+
+            <p class="section-copy">
+              Leave a heartfelt message or Dua for Mubeen & Jabeera. Your
+              prayers will be cherished forever.
+            </p>
+
+            <form id="wish-form" class="wish-form">
+              <input
+                type="text"
+                id="wish-name"
+                placeholder="Your name"
+                maxlength="60"
+                required
+              />
+
+              <textarea
+                id="wish-message"
+                placeholder="Write your wishes or Dua here..."
+                maxlength="500"
+                rows="4"
+                required
+              ></textarea>
+
+              <button type="submit" class="btn btn-primary" id="wish-submit">
+                Send your Dua ♡
+              </button>
+            </form>
+
+            <p id="wish-status" class="small-note" aria-live="polite"></p>
+
+            <button
+              type="button"
+              class="wishes-toggle"
+              id="wishes-toggle"
+              aria-expanded="false"
+              aria-controls="previous-wishes-panel"
+            >
+              <span class="wishes-toggle-label">View Previous Wishes</span>
+              <span class="wishes-toggle-arrow" aria-hidden="true">⌄</span>
+            </button>
+
+            <div
+              id="previous-wishes-panel"
+              class="previous-wishes-panel"
+              aria-hidden="true"
+              inert
+            >
+              <div class="previous-wishes-inner">
+                <section
+                  class="shared-wishes"
+                  aria-labelledby="shared-wishes-title"
+                >
+                  <div class="shared-wishes-heading">
+                    <p class="eyebrow">Kind words from our guests</p>
+                  </div>
+
+                  <div id="wishes-list" class="wishes-list" aria-live="polite">
+                    <p class="small-note">Loading guest wishes...</p>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+        </section>
+        <!-- END GUEST WISHES -->
+
+        <section class="section rsvp-section" id="rsvp">
+          <div class="section-inner narrow">
+            <p class="eyebrow">We hope you can join us</p>
+
+            <h2 class="section-title">Kindly let us know</h2>
+
+            <p class="section-copy">
+              Your gracious presence and heartfelt Duas would mean a lot to us.
+            </p>
+
+            <form id="rsvp-form" class="rsvp-form">
+              <input
+                type="text"
+                id="rsvp-name"
+                placeholder="Your name"
+                maxlength="60"
+                required
+              />
+
+              <div class="rsvp-options">
+                <button type="button" id="rsvp-yes" class="rsvp-button">
+                  Yes, Insha Allah
+                </button>
+
+                <button type="button" id="rsvp-no" class="rsvp-button">
+                  Sorry, can't make it
+                </button>
+              </div>
+
+              <div id="attendance-selector" class="attendance-selector" hidden>
+                <p>How many people will be attending?</p>
+
+                <div class="attendance-counter">
+                  <button type="button" id="attendee-minus">−</button>
+                  <span id="attendee-count">1</span>
+                  <button type="button" id="attendee-plus">+</button>
+                </div>
+
+                <button type="button" id="confirm-attendance">
+                  Confirm Attendance
+                </button>
+              </div>
+              <p id="rsvp-status" aria-live="polite"></p>
+            </form>
+
+            <p id="rsvp-status" class="small-note" aria-live="polite"></p>
+          </div>
+        </section>
+        <footer class="finale section">
+          <div class="finale-inner reveal">
+            <div class="footer-actions">
+              <button class="btn btn-outline" id="share-button">
+                Share This Invitation ↗
+              </button>
+              <button class="btn btn-quiet" id="back-to-top">
+                Back to the Beginning ↑
+              </button>
+            </div>
+          </div>
+        </footer>
+        ```
+        <p class="footer-creator-credit">Created by Arshed</p>
+      </div>
+    </main>
+  </body>
+</html>
