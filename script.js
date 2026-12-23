@@ -246,23 +246,42 @@ function playCountdownTick() {
       countdownAudioContext.resume();
     }
 
-    const oscillator = countdownAudioContext.createOscillator();
-    const gain = countdownAudioContext.createGain();
-
-    oscillator.type = "square";
-    oscillator.frequency.setValueAtTime(850, countdownAudioContext.currentTime);
-
-    gain.gain.setValueAtTime(0.008, countdownAudioContext.currentTime);
-    gain.gain.exponentialRampToValueAtTime(
-      0.001,
-      countdownAudioContext.currentTime + 0.045,
+    const duration = 0.035;
+    const sampleRate = countdownAudioContext.sampleRate;
+    const buffer = countdownAudioContext.createBuffer(
+      1,
+      Math.floor(sampleRate * duration),
+      sampleRate
     );
 
-    oscillator.connect(gain);
+    const data = buffer.getChannelData(0);
+
+    for (let i = 0; i < data.length; i++) {
+      const envelope = Math.exp(-i / (sampleRate * 0.004));
+      data[i] = (Math.random() * 2 - 1) * envelope;
+    }
+
+    const source = countdownAudioContext.createBufferSource();
+    const filter = countdownAudioContext.createBiquadFilter();
+    const gain = countdownAudioContext.createGain();
+
+    source.buffer = buffer;
+
+    filter.type = "bandpass";
+    filter.frequency.value = 2200;
+    filter.Q.value = 0.8;
+
+    gain.gain.setValueAtTime(0.12, countdownAudioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+      0.001,
+      countdownAudioContext.currentTime + duration
+    );
+
+    source.connect(filter);
+    filter.connect(gain);
     gain.connect(countdownAudioContext.destination);
 
-    oscillator.start();
-    oscillator.stop(countdownAudioContext.currentTime + 0.05);
+    source.start();
   } catch (error) {
     console.warn("Countdown sound unavailable:", error);
   }
