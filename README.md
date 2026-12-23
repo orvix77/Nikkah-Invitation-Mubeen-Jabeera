@@ -27,3 +27,4 @@ Open `index.html` in a browser, or serve the folder using any static web server.
 
 ## Hosting
 Upload the complete folder to a static hosting service such as GitHub Pages, Netlify or Vercel. Keep the relative file paths unchanged.
+
