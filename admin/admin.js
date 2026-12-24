@@ -7,6 +7,7 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = (id) => document.getElementById(id);
 
 let allGuests = [];
+let allWishes = [];
 let realtimeChannel = null;
 
 function showDashboard(isLoggedIn) {
@@ -79,6 +80,80 @@ async function loadDashboard() {
   allGuests = data || [];
   updateDashboard();
   showMessage("dashboard-status", "Live RSVP data loaded.");
+}
+async function deleteWish(id) {
+  const confirmed = confirm("Are you sure you want to delete this wish?");
+
+  if (!confirmed) return;
+
+  const { error } = await db.from("guest_wishes").delete().eq("id", id);
+
+  if (error) {
+    console.error("Delete wish error:", error);
+    alert("Could not delete this wish. Please try again.");
+    return;
+  }
+
+  await loadWishes();
+  alert("Wish deleted successfully.");
+}
+function renderWishes() {
+  const body = $("wishes-table-body");
+  body.replaceChildren();
+
+  if (!allWishes.length) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 4;
+    cell.textContent = "No wishes yet.";
+    row.appendChild(cell);
+    body.appendChild(row);
+  }
+
+  allWishes.forEach((wish) => {
+    const row = document.createElement("tr");
+
+    const name = document.createElement("td");
+    name.textContent = wish.guest_name || "Guest";
+
+    const message = document.createElement("td");
+    message.textContent = wish.message || "";
+
+    const date = document.createElement("td");
+    date.textContent = wish.created_at
+      ? new Date(wish.created_at).toLocaleDateString()
+      : "-";
+
+    const action = document.createElement("td");
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Delete";
+    deleteButton.className = "delete-wish-button";
+    deleteButton.dataset.id = wish.id;
+
+    action.appendChild(deleteButton);
+    row.append(name, message, date, action);
+    body.appendChild(row);
+  });
+
+  $("wishes-count-label").textContent = `${allWishes.length} guest wishes`;
+}
+async function loadWishes() {
+  const body = $("wishes-table-body");
+  body.textContent = "Loading wishes...";
+
+  const { data, error } = await db
+    .from("guest_wishes")
+    .select("id, guest_name, message, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Wishes loading error:", error);
+    body.textContent = "Unable to load wishes.";
+    return;
+  }
+
+  allWishes = data || [];
+  renderWishes();
 }
 
 function updateDashboard() {
@@ -355,3 +430,13 @@ $("guest-table-body").addEventListener("click", (event) => {
     deleteGuest(id);
   }
 });
+$("wishes-table-body").addEventListener("click", (event) => {
+  const button = event.target.closest(".delete-wish-button");
+  if (!button) return;
+
+  deleteWish(button.dataset.id);
+});
+
+$("refresh-wishes-button").addEventListener("click", loadWishes);
+
+loadWishes();

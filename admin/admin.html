@@ -145,6 +145,36 @@
           </div>
           <p id="guest-count-label" class="muted"></p>
         </section>
+        <section class="panel guest-panel">
+          <div class="guest-heading">
+            <div>
+              <h2>Guest Wishes</h2>
+              <p class="muted">Messages and Duas from guests</p>
+            </div>
+            <button id="refresh-wishes-button" class="secondary-button">
+              Refresh wishes
+            </button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Wish / Dua</th>
+                  <th>Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="wishes-table-body">
+                <tr>
+                  <td colspan="4">Loading wishes...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p id="wishes-count-label" class="muted"></p>
+        </section>
 
         <p id="dashboard-status" class="status" aria-live="polite"></p>
       </section>
