@@ -339,3 +339,202 @@ th {
 .table-wrap table {
   min-width: 650px;
 }
+/* Mobile responsive layout */
+@media (max-width: 600px) {
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .dashboard {
+    width: calc(100% - 24px);
+    margin: 16px auto;
+    min-width: 0;
+  }
+
+  .topbar,
+  .welcome-row {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .topbar > div,
+  .content-grid > *,
+  .stats-grid > *,
+  .panel,
+  .stat-card {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  h1 {
+    font-size: clamp(26px, 8vw, 34px);
+    overflow-wrap: anywhere;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stat-card,
+  .panel {
+    padding: 14px;
+  }
+
+  .stat-card strong {
+    font-size: 29px;
+  }
+
+  .content-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .chart-row,
+  .summary-line {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chart-row > *,
+  .summary-line > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .guest-heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .guest-heading > div,
+  .guest-heading input {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Remove horizontal table scrolling */
+  .table-wrap {
+    width: 100%;
+    overflow: visible;
+  }
+
+  .table-wrap table {
+    width: 100%;
+    min-width: 0 !important;
+    table-layout: fixed;
+  }
+
+  .table-wrap thead {
+    display: none;
+  }
+
+  .table-wrap tbody,
+  .table-wrap tbody tr {
+    display: block;
+    width: 100%;
+  }
+
+  /* Show each entry as a card */
+  .table-wrap tbody tr {
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+
+  .table-wrap td {
+    display: grid;
+    grid-template-columns: minmax(75px, 34%) minmax(0, 1fr);
+    gap: 8px;
+    width: 100%;
+    padding: 9px 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table-wrap td:last-child {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    border-bottom: 0;
+  }
+
+  .table-wrap td:last-child::before {
+    flex-basis: 100%;
+  }
+
+  /* RSVP table labels */
+  #guest-table-body td:nth-child(1)::before {
+    content: "Guest";
+  }
+
+  #guest-table-body td:nth-child(2)::before {
+    content: "Response";
+  }
+
+  #guest-table-body td:nth-child(3)::before {
+    content: "Attendees";
+  }
+
+  #guest-table-body td:nth-child(4)::before {
+    content: "Date";
+  }
+
+  #guest-table-body td:nth-child(5)::before {
+    content: "Actions";
+  }
+
+  /* Guest wishes table labels */
+  #wishes-table-body td:nth-child(1)::before {
+    content: "Name";
+  }
+
+  #wishes-table-body td:nth-child(2)::before {
+    content: "Wish / Dua";
+  }
+
+  #wishes-table-body td:nth-child(3)::before {
+    content: "Date";
+  }
+
+  #wishes-table-body td:nth-child(4)::before {
+    content: "Action";
+  }
+
+  .table-wrap td::before {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .table-wrap td[colspan] {
+    display: block;
+    border: 0;
+  }
+
+  .table-wrap td[colspan]::before {
+    display: none;
+    content: none;
+  }
+
+  .action-button,
+  .delete-wish-button {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  input,
+  button {
+    max-width: 100%;
+  }
+}
