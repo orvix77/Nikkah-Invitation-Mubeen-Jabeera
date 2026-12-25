@@ -251,7 +251,7 @@ function playCountdownTick() {
     const buffer = countdownAudioContext.createBuffer(
       1,
       Math.floor(sampleRate * duration),
-      sampleRate
+      sampleRate,
     );
 
     const data = buffer.getChannelData(0);
@@ -274,7 +274,7 @@ function playCountdownTick() {
     gain.gain.setValueAtTime(0.12, countdownAudioContext.currentTime);
     gain.gain.exponentialRampToValueAtTime(
       0.001,
-      countdownAudioContext.currentTime + duration
+      countdownAudioContext.currentTime + duration,
     );
 
     source.connect(filter);
@@ -484,7 +484,7 @@ function initMusic() {
     button.setAttribute("aria-pressed", String(isPlaying));
     button.setAttribute(
       "aria-label",
-      isPlaying ? "Pause background music" : "Play background music"
+      isPlaying ? "Pause background music" : "Play background music",
     );
   }
 
@@ -579,28 +579,69 @@ function initWishesToggle() {
     }
   });
 }
+// Each browser keeps a stable anonymous guest ID so likes remain associated
+// with that guest after refreshes and future visits on the same device.
+const WISH_LIKE_GUEST_KEY = "mubeen-jabeera-wish-like-guest";
+
+function getWishLikeGuestId() {
+  let guestId = localStorage.getItem(WISH_LIKE_GUEST_KEY);
+
+  if (!guestId) {
+    guestId =
+      typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID()
+        : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+            const r = (Math.random() * 16) | 0;
+            return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+          });
+
+    localStorage.setItem(WISH_LIKE_GUEST_KEY, guestId);
+  }
+
+  return guestId;
+}
+
+const wishLikeGuestId = getWishLikeGuestId();
+let wishesRealtimeChannel = null;
+let wishesReloadTimer = null;
+
 async function loadWishes() {
   const list = document.getElementById("wishes-list");
 
   const { data, error } = await supabaseClient
     .from("guest_wishes")
-    .select("guest_name, message, created_at")
+    .select("id, guest_name, message, created_at")
     .order("created_at", { ascending: false })
     .limit(100);
 
   if (error) {
     list.textContent = "Unable to load wishes. Please try again.";
+    console.error("Unable to load guest wishes:", error);
     return;
   }
+
+  const { data: likeStats, error: likesError } = await supabaseClient.rpc(
+    "get_wish_like_stats",
+    { p_guest_token: wishLikeGuestId },
+  );
+
+  if (likesError) {
+    list.textContent = "Unable to load wishes. Please try again.";
+    console.error("Unable to load wish likes:", likesError);
+    return;
+  }
+
+  const statsByWish = new Map(
+    (likeStats || []).map((item) => [String(item.wish_id), item]),
+  );
 
   list.replaceChildren();
 
   if (!data.length) {
-    list.innerHTML = `
-  <p class="empty-wishes-message">
-    Be the first to leave a Dua 
-  </p>
-`;
+    const empty = document.createElement("p");
+    empty.className = "empty-wishes-message";
+    empty.textContent = "Be the first to leave a Dua";
+    list.appendChild(empty);
     return;
   }
 
@@ -609,14 +650,109 @@ async function loadWishes() {
     card.className = "wish-card";
 
     const name = document.createElement("h3");
-    name.textContent = wish.guest_name;
+    name.textContent = wish.guest_name || "Guest";
 
     const message = document.createElement("p");
-    message.textContent = wish.message;
+    message.textContent = wish.message || "";
 
-    card.append(name, message);
+    const stats = statsByWish.get(String(wish.id));
+    const likeCount = Number(stats?.like_count || 0);
+    const isLiked = Boolean(stats?.liked_by_guest);
+
+    const actions = document.createElement("div");
+    actions.className = "wish-actions";
+
+    const likeButton = document.createElement("button");
+    likeButton.type = "button";
+    likeButton.className = `wish-like-button${isLiked ? " is-liked" : ""}`;
+    likeButton.setAttribute("aria-pressed", String(isLiked));
+    likeButton.setAttribute(
+      "aria-label",
+      `${isLiked ? "Unlike" : "Like"} this wish. ${likeCount} ${
+        likeCount === 1 ? "like" : "likes"
+      }`,
+    );
+    likeButton.dataset.wishId = String(wish.id);
+
+    const heart = document.createElement("span");
+    heart.className = "wish-like-heart";
+    heart.setAttribute("aria-hidden", "true");
+    heart.textContent = "♥";
+
+    const count = document.createElement("span");
+    count.className = "wish-like-count";
+    count.textContent = String(likeCount);
+
+    likeButton.append(heart, count);
+    likeButton.addEventListener("click", () =>
+      toggleWishLike(wish.id, likeButton),
+    );
+
+    actions.appendChild(likeButton);
+    card.append(name, message, actions);
     list.appendChild(card);
   });
+}
+
+async function toggleWishLike(wishId, button) {
+  if (button.disabled) return;
+
+  button.disabled = true;
+
+  const { data, error } = await supabaseClient.rpc("toggle_wish_like", {
+    p_wish_id: String(wishId),
+    p_guest_token: wishLikeGuestId,
+  });
+
+  button.disabled = false;
+
+  if (error || !data?.length) {
+    console.error("Unable to update wish like:", error);
+    return;
+  }
+
+  const result = data[0];
+  const liked = Boolean(result.liked);
+  const count = Number(result.like_count || 0);
+
+  button.classList.toggle("is-liked", liked);
+  button.setAttribute("aria-pressed", String(liked));
+  button.setAttribute(
+    "aria-label",
+    `${liked ? "Unlike" : "Like"} this wish. ${count} ${
+      count === 1 ? "like" : "likes"
+    }`,
+  );
+
+  const countElement = button.querySelector(".wish-like-count");
+  if (countElement) countElement.textContent = String(count);
+
+  if (liked) {
+    button.classList.remove("wish-like-pop");
+    // Restart the small heart animation on repeated likes.
+    void button.offsetWidth;
+    button.classList.add("wish-like-pop");
+  }
+}
+
+function subscribeToWishLikeChanges() {
+  if (wishesRealtimeChannel) return;
+
+  wishesRealtimeChannel = supabaseClient
+    .channel("public-wish-likes")
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: "wish_likes" },
+      () => {
+        clearTimeout(wishesReloadTimer);
+        wishesReloadTimer = setTimeout(loadWishes, 250);
+      },
+    )
+    .subscribe((status) => {
+      if (status === "CHANNEL_ERROR") {
+        console.warn("Wish-like live updates are temporarily unavailable.");
+      }
+    });
 }
 
 // Submit a new wish
@@ -829,6 +965,7 @@ function initDatabaseFeatures() {
   initWishesToggle();
 
   loadWishes();
+  subscribeToWishLikeChanges();
 }
 
 initDatabaseFeatures();

@@ -4739,3 +4739,104 @@ html {
 #invitation-content .hero#first-page #bride-name {
   font-size: 48px !important;
 }
+
+/* Guest wish likes — understated Instagram-inspired interaction */
+.wish-actions {
+  display: flex;
+  align-items: center;
+  margin-top: 14px;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+}
+
+.wish-like-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 44px;
+  min-height: 36px;
+  padding: 4px 8px 4px 2px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: 500 13px var(--sans);
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wish-like-button:hover {
+  background: rgba(160, 65, 72, 0.07);
+}
+
+.wish-like-button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.wish-like-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.wish-like-heart {
+  display: inline-block;
+  color: #9b9b91;
+  font-family: Arial, sans-serif;
+  font-size: 21px;
+  line-height: 1;
+  transition:
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.wish-like-button.is-liked {
+  color: #b84752;
+}
+
+.wish-like-button.is-liked .wish-like-heart {
+  color: #d94b5b;
+}
+
+.wish-like-button:hover .wish-like-heart {
+  transform: scale(1.12);
+}
+
+.wish-like-button.wish-like-pop .wish-like-heart {
+  animation: wishHeartPop 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.wish-like-count {
+  min-width: 8px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes wishHeartPop {
+  0% {
+    transform: scale(1);
+  }
+  38% {
+    transform: scale(1.38);
+  }
+  70% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wish-like-button,
+  .wish-like-heart {
+    transition: none;
+  }
+  .wish-like-button.wish-like-pop .wish-like-heart {
+    animation: none;
+  }
+}
