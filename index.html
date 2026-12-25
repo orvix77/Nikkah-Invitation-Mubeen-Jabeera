@@ -12,7 +12,7 @@
     <meta name="theme-color" content="#f8f4e9" />
     <meta
       name="description"
-      content="You are warmly invited to the Nikkah ceremony of Mubeen Pattani and Jabeera on 26 January 2027."
+      content="You are warmly invited to the Nikkah ceremony of Mubeen  and Jabeera on 26 January 2027."
     />
     <title>Nikkah Invitation — Mubeen & Jabeera</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -27,6 +27,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="script.js" defer></script>
     <link rel="icon" type="image/png" href="assets/logo.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
   </head>
   <audio id="bg-music" loop preload="auto">
     <source src="assets/music/nikkah.mp3" type="audio/mpeg" />
@@ -87,7 +88,7 @@
           </p>
 
           <div class="names reveal">
-            <span id="groom-name">Mubeen Pattani</span>
+            <span id="groom-name">Mubeen </span>
             <span class="ampersand">&</span>
             <span id="bride-name">Jabeera</span>
           </div>
@@ -214,7 +215,7 @@
             <div class="family-grid">
               <article class="family-card reveal">
                 <p class="detail-label">THE GROOM</p>
-                <h3 id="groom-family-name">Mubeen Pattani</h3>
+                <h3 id="groom-family-name">Mubeen</h3>
                 <p>Son of</p>
                 <p class="parent-names" id="groom-parents">
                   Mujeeb Rahiman &amp; Shahana P
@@ -279,6 +280,11 @@
                 rows="4"
                 required
               ></textarea>
+
+              <label class="wish-push-optin">
+                <input type="checkbox" id="wish-push-optin" />
+                <span>Notify me when someone likes my Dua (this device)</span>
+              </label>
 
               <button type="submit" class="btn btn-primary" id="wish-submit">
                 Send your Dua ♡

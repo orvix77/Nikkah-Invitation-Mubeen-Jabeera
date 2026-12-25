@@ -4840,3 +4840,12 @@ html {
     animation: none;
   }
 }
+
+
+/* Wish owner browser-notification opt-in */
+.wish-push-optin {
+  display: flex; align-items: flex-start; gap: 10px;
+  margin: 4px 0 12px; color: inherit; font-size: 0.88rem;
+  line-height: 1.5; text-align: left; cursor: pointer;
+}
+.wish-push-optin input { width: auto; margin-top: 4px; accent-color: #718b68; flex: 0 0 auto; }

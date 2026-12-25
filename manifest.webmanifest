@@ -1,0 +1,9 @@
+{
+  "name": "Nikkah Invitation — Mubeen & Jabeera",
+  "short_name": "Nikkah Invitation",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f8f4e9",
+  "theme_color": "#f8f4e9",
+  "icons": [{ "src": "./assets/logo.png", "sizes": "192x192", "type": "image/png" }]
+}

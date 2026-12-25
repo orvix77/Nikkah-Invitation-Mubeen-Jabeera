@@ -4,7 +4,7 @@
    ========================================================= */
 const CONFIG = {
   brideName: "Jabeera",
-  groomName: "Mubeen Pattani",
+  groomName: "Mubeen ",
 
   date: "2027-01-26",
   time: "11:00",
@@ -25,15 +25,21 @@ const CONFIG = {
   familyMessage:
     "With the blessings of Allah, we are delighted to announce the Nikah of our beloved daughter.",
 
-  familySignature: "Mubeen Pattani, Jabeera",
+  familySignature: "Mubeen , Jabeera",
 
   rsvpPhone: "971569551818",
   rsvpMessage:
-    "Assalamu Alaikum! I would like to confirm my presence at the Nikah ceremony of Mubeen Pattani & Jabeera on Tuesday, 26 January 2027 at 11:00 AM.",
+    "Assalamu Alaikum! I would like to confirm my presence at the Nikah ceremony of Mubeen  & Jabeera on Tuesday, 26 January 2027 at 11:00 AM.",
 
   calendarDurationHours: 2,
 };
 // Supabase connection
+// Set this to the VAPID PUBLIC key generated for your Supabase Edge Function.
+// It is safe to publish; never put the VAPID private key in this file.
+const PUSH_VAPID_PUBLIC_KEY =
+  "BB1qFi-zbQtSYrlex4yvwm2ZmSIVbm_i8l3YgnELrWj7J7PWJxn0M7lsPlnAQgHLsBuJ3xN5wk6bKC9q2DzOd0c";
+const PUSH_FUNCTION_NAME = "wish-push";
+
 const supabaseClient = window.supabase.createClient(
   "https://zmwqzjayxrqmhboetjeg.supabase.co",
   "sb_publishable_dKpwlVNM8QXXjzyP2WdNvQ_8vhtdI70",
@@ -648,6 +654,7 @@ async function loadWishes() {
   data.forEach((wish) => {
     const card = document.createElement("article");
     card.className = "wish-card";
+    card.id = `wish-${wish.id}`;
 
     const name = document.createElement("h3");
     name.textContent = wish.guest_name || "Guest";
@@ -728,6 +735,8 @@ async function toggleWishLike(wishId, button) {
   if (countElement) countElement.textContent = String(count);
 
   if (liked) {
+    // The database trigger has already queued this unique like event.
+    // The Edge Function sends it to the wish owner's registered devices.
     button.classList.remove("wish-like-pop");
     // Restart the small heart animation on repeated likes.
     void button.offsetWidth;
@@ -755,6 +764,77 @@ function subscribeToWishLikeChanges() {
     });
 }
 
+// Browser push notifications for the owner of an individual wish.
+function urlBase64ToUint8Array(base64String) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = window.atob(base64);
+  return Uint8Array.from([...raw].map((char) => char.charCodeAt(0)));
+}
+
+async function registerWishPush(wishId, ownerToken) {
+  try {
+    if (
+      !("serviceWorker" in navigator) ||
+      !("PushManager" in window) ||
+      !("Notification" in window)
+    ) {
+      throw new Error("This browser does not support push notifications.");
+    }
+    if (PUSH_VAPID_PUBLIC_KEY === "PASTE_VAPID_PUBLIC_KEY_HERE") {
+      throw new Error("Push public key has not been configured yet.");
+    }
+    const permission = await Notification.requestPermission();
+    if (permission !== "granted")
+      throw new Error("Notification permission was not granted.");
+
+    const registration = await navigator.serviceWorker.register(
+      "./service-worker.js",
+    );
+    await navigator.serviceWorker.ready;
+    let subscription = await registration.pushManager.getSubscription();
+    if (!subscription) {
+      subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(PUSH_VAPID_PUBLIC_KEY),
+      });
+    }
+
+    const { data, error } = await supabaseClient.functions.invoke(
+      PUSH_FUNCTION_NAME,
+      {
+        body: {
+          action: "register",
+          wish_id: String(wishId),
+          owner_token: ownerToken,
+          subscription: subscription.toJSON(),
+        },
+      },
+    );
+    if (error || !data?.ok)
+      throw (
+        error || new Error(data?.error || "Could not save push subscription.")
+      );
+    return true;
+  } catch (error) {
+    console.warn("Wish push setup did not complete:", error);
+    return false;
+  }
+}
+
+async function processWishPushQueue(wishId) {
+  try {
+    await supabaseClient.functions.invoke(PUSH_FUNCTION_NAME, {
+      body: { action: "process", wish_id: String(wishId) },
+    });
+  } catch (error) {
+    console.warn(
+      "Wish push notification dispatch could not be requested:",
+      error,
+    );
+  }
+}
+
 // Submit a new wish
 
 async function submitWish(event) {
@@ -767,26 +847,57 @@ async function submitWish(event) {
 
   if (!name || !message) return;
 
+  const wantsPush = document.getElementById("wish-push-optin")?.checked;
+  const wishOwnerToken = wantsPush
+    ? Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) =>
+        b.toString(16).padStart(2, "0"),
+      ).join("")
+    : null;
+  let ownerTokenHash = null;
+  if (wishOwnerToken) {
+    const tokenHash = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(wishOwnerToken),
+    );
+    ownerTokenHash = Array.from(new Uint8Array(tokenHash), (b) =>
+      b.toString(16).padStart(2, "0"),
+    ).join("");
+  }
+
   button.disabled = true;
   status.textContent = "Sending your Dua...";
 
-  const { error } = await supabaseClient.from("guest_wishes").insert([
-    {
-      guest_name: name,
-      message: message,
-    },
-  ]);
+  const { data: insertedWish, error } = await supabaseClient
+    .from("guest_wishes")
+    .insert([
+      {
+        guest_name: name,
+        message: message,
+        ...(ownerTokenHash ? { owner_token_hash: ownerTokenHash } : {}),
+      },
+    ])
+    .select("id")
+    .single();
 
   button.disabled = false;
 
-  if (error) {
+  if (error || !insertedWish) {
     status.textContent = "Unable to send your Dua. Please try again.";
+    console.error("Unable to save wish:", error);
     return;
   }
 
   document.getElementById("wish-form").reset();
-
   status.textContent = "Your Dua has been shared successfully. 🤍";
+
+  if (wantsPush) {
+    status.textContent =
+      "Your Dua was shared. Setting up notifications on this device...";
+    const pushResult = await registerWishPush(insertedWish.id, wishOwnerToken);
+    status.textContent = pushResult
+      ? "Your Dua is shared! You'll be notified on this device when someone likes it. 🤍"
+      : "Your Dua is shared! Notifications weren't enabled. You can still enjoy the wishes. 🤍";
+  }
 
   await loadWishes();
 }
@@ -964,8 +1075,53 @@ function initDatabaseFeatures() {
 
   initWishesToggle();
 
-  loadWishes();
+  loadWishes().then(() => {
+    const targetWish = new URLSearchParams(window.location.search).get("wish");
+    if (!targetWish) return;
+
+    // Open the invitation if the visitor arrived from a push notification.
+    if (!invitationHasOpened) {
+      openInvitation();
+    }
+
+    const toggle = document.getElementById("wishes-toggle");
+
+    // Open the Previous Wishes panel.
+    if (toggle && toggle.getAttribute("aria-expanded") !== "true") {
+      toggle.click();
+    }
+
+    // Wait for the invitation and wish card to become visible.
+    let attempts = 0;
+
+    const findAndScroll = () => {
+      const wishCard = document.getElementById(`wish-${targetWish}`);
+
+      if (wishCard) {
+        wishCard.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
+        return;
+      }
+
+      if (attempts++ < 30) {
+        setTimeout(findAndScroll, 300);
+      }
+    };
+
+    setTimeout(findAndScroll, 700);
+  });
+
   subscribeToWishLikeChanges();
+
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker
+      .register("./service-worker.js")
+      .catch((error) =>
+        console.warn("Service worker registration failed:", error),
+      );
+  }
 }
 
 initDatabaseFeatures();
